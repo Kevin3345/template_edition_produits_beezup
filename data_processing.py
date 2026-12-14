@@ -351,7 +351,11 @@ def normalize_export_data(df_template: pd.DataFrame, df_list_of_values: pd.DataF
             continue
 
         converted_col = pd.to_numeric(df[col], errors="coerce")
-        if not converted_col.isna().all():
+        # Conversion uniquement si TOUTES les valeurs renseignées sont numériques :
+        # sinon une colonne texte contenant un "0" (ex. email saisi "00000000000"
+        # par un vendeur) perdrait toutes ses valeurs non numériques.
+        non_empty = df[col].notna() & (df[col].astype(str).str.strip() != "")
+        if non_empty.any() and converted_col[non_empty].notna().all():
             df[col] = converted_col
 
     df = df.convert_dtypes()

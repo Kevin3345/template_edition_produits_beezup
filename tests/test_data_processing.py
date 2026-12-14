@@ -341,6 +341,20 @@ def test_normalize_export_data_pads_ean_and_keeps_empty():
     assert result.iloc[1, 4] == ""  # un EAN vide ne doit PAS devenir "0000000000000"
 
 
+def test_normalize_export_data_keeps_text_column_with_numeric_values():
+    # Régression : un "0" dans une colonne texte (email saisi "00000000000")
+    # ne doit pas effacer les autres emails de la colonne.
+    df = pd.DataFrame({
+        "email": ["info@beko.it", "0", None],
+        "qty": ["1", "2", None],
+    })
+    result = proc.normalize_export_data(df, pd.DataFrame())
+
+    assert result["email"].tolist()[0] == "info@beko.it"
+    assert str(result["email"].tolist()[1]) == "0"
+    assert result["qty"].tolist()[:2] == [1, 2]  # colonne purement numérique : convertie
+
+
 # ---------------------------------------------------------------------------
 # get_excel_attribute_mapping (onglet DataInfo)
 # ---------------------------------------------------------------------------
